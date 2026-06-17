@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-ai-copilot
+  namespace: monitoring
+  labels:
+    app: devops-ai-copilot
+    version: "1.0.0"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devops-ai-copilot
+  template:
+    metadata:
+      labels:
+        app: devops-ai-copilot
+    spec:
+      serviceAccountName: devops-ai-copilot
+      containers:
+        - name: copilot
+          image: copilotproductionacr.azurecr.io/devops-ai-copilot:latest
+          imagePullPolicy: Always
+          command: ["python", "copilot.py", "watch", "--interval", "120"]
+          env:
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: copilot-secrets
+                  key: anthropic-api-key
+            - name: ENVIRONMENT
+              value: "production"
+            - name: AZURE_REGION
+              value: "eastus"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            exec:
+              command: ["python", "-c", "import src.collector"]
+            initialDelaySeconds: 10
+            periodSeconds: 30
+      volumes:
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+            type: Socket
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: devops-ai-copilot
+  namespace: monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: devops-ai-copilot
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log", "nodes", "namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: devops-ai-copilot
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: devops-ai-copilot
+subjects:
+  - kind: ServiceAccount
+    name: devops-ai-copilot
+    namespace: monitoring

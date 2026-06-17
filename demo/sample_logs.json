@@ -1,0 +1,112 @@
+{
+  "containers": [
+    {
+      "id": "a3f8c2d1e490",
+      "name": "api-gateway",
+      "image": "myapp/api-gateway:v2.3.1",
+      "status": "running",
+      "metrics": {
+        "cpu_percent": 94.7,
+        "memory_usage_mb": 1820,
+        "memory_limit_mb": 2048,
+        "memory_percent": 88.9,
+        "network_rx_mb": 412.3,
+        "network_tx_mb": 388.1,
+        "restarts": 3
+      },
+      "logs": [
+        {"ts": "2026-06-17T03:21:00Z", "level": "INFO",  "msg": "Server started on :8080"},
+        {"ts": "2026-06-17T03:21:45Z", "level": "INFO",  "msg": "Health check passed"},
+        {"ts": "2026-06-17T03:28:12Z", "level": "WARN",  "msg": "Response time degraded: p99=2340ms (threshold: 500ms)"},
+        {"ts": "2026-06-17T03:28:44Z", "level": "ERROR", "msg": "Connection pool exhausted: max=100 active=100 waiting=47"},
+        {"ts": "2026-06-17T03:29:01Z", "level": "ERROR", "msg": "Upstream timeout: POST /api/v1/orders -> order-service:3000 (deadline exceeded after 5000ms)"},
+        {"ts": "2026-06-17T03:29:02Z", "level": "ERROR", "msg": "Upstream timeout: POST /api/v1/orders -> order-service:3000 (deadline exceeded after 5000ms)"},
+        {"ts": "2026-06-17T03:29:03Z", "level": "ERROR", "msg": "Upstream timeout: POST /api/v1/orders -> order-service:3000 (deadline exceeded after 5000ms)"},
+        {"ts": "2026-06-17T03:29:15Z", "level": "WARN",  "msg": "Circuit breaker OPEN for order-service after 5 consecutive failures"},
+        {"ts": "2026-06-17T03:29:30Z", "level": "ERROR", "msg": "OOMKilled: container exceeded memory limit, restarting"},
+        {"ts": "2026-06-17T03:29:35Z", "level": "INFO",  "msg": "Container restarted (attempt 3/5)"}
+      ]
+    },
+    {
+      "id": "b7d4a9c3f012",
+      "name": "order-service",
+      "image": "myapp/order-service:v1.8.4",
+      "status": "running",
+      "metrics": {
+        "cpu_percent": 12.1,
+        "memory_usage_mb": 310,
+        "memory_limit_mb": 512,
+        "memory_percent": 60.5,
+        "network_rx_mb": 95.2,
+        "network_tx_mb": 88.7,
+        "restarts": 0
+      },
+      "logs": [
+        {"ts": "2026-06-17T03:21:00Z", "level": "INFO",  "msg": "Order service initialized, connecting to postgres:5432"},
+        {"ts": "2026-06-17T03:21:02Z", "level": "INFO",  "msg": "Database connection pool established (size=20)"},
+        {"ts": "2026-06-17T03:22:15Z", "level": "INFO",  "msg": "Processing order batch: 150 orders"},
+        {"ts": "2026-06-17T03:26:30Z", "level": "WARN",  "msg": "Slow query detected: SELECT * FROM orders WHERE status='pending' took 4200ms"},
+        {"ts": "2026-06-17T03:27:00Z", "level": "WARN",  "msg": "Slow query detected: SELECT * FROM orders WHERE status='pending' took 5100ms"},
+        {"ts": "2026-06-17T03:27:45Z", "level": "ERROR", "msg": "Database query timeout after 5000ms: connection pool saturation suspected"},
+        {"ts": "2026-06-17T03:28:00Z", "level": "ERROR", "msg": "Failed to acquire DB connection after 3000ms wait: pool exhausted (active=20/20)"},
+        {"ts": "2026-06-17T03:28:30Z", "level": "WARN",  "msg": "Dropping incoming requests: queue depth=500, max=100"},
+        {"ts": "2026-06-17T03:29:00Z", "level": "INFO",  "msg": "Health check endpoint /health returning 503"},
+        {"ts": "2026-06-17T03:29:10Z", "level": "INFO",  "msg": "Waiting for DB connections to free up..."}
+      ]
+    },
+    {
+      "id": "c1e6b8a0d234",
+      "name": "postgres-db",
+      "image": "postgres:15-alpine",
+      "status": "running",
+      "metrics": {
+        "cpu_percent": 78.3,
+        "memory_usage_mb": 3940,
+        "memory_limit_mb": 4096,
+        "memory_percent": 96.2,
+        "network_rx_mb": 201.5,
+        "network_tx_mb": 188.9,
+        "restarts": 0
+      },
+      "logs": [
+        {"ts": "2026-06-17T03:21:00Z", "level": "INFO",  "msg": "PostgreSQL 15.3 started, listening on 0.0.0.0:5432"},
+        {"ts": "2026-06-17T03:22:00Z", "level": "INFO",  "msg": "Checkpoint starting: wal"},
+        {"ts": "2026-06-17T03:25:00Z", "level": "WARN",  "msg": "max_connections (100) nearly reached: current=87"},
+        {"ts": "2026-06-17T03:26:00Z", "level": "WARN",  "msg": "Cache hit ratio dropped to 61% (expected >95%)"},
+        {"ts": "2026-06-17T03:26:45Z", "level": "ERROR", "msg": "could not resize shared memory segment: No space left on device"},
+        {"ts": "2026-06-17T03:27:00Z", "level": "ERROR", "msg": "max_connections reached (100/100): refusing new connections"},
+        {"ts": "2026-06-17T03:27:30Z", "level": "ERROR", "msg": "out of shared memory: consider increasing max_connections or shared_buffers"},
+        {"ts": "2026-06-17T03:28:00Z", "level": "WARN",  "msg": "Long-running transaction detected: pid=1847 duration=180s query=SELECT * FROM orders"},
+        {"ts": "2026-06-17T03:28:30Z", "level": "ERROR", "msg": "FATAL: connection pool overflow, terminating idle connections"},
+        {"ts": "2026-06-17T03:29:00Z", "level": "WARN",  "msg": "Autovacuum: table orders has 2.3M dead tuples, triggering vacuum"}
+      ]
+    },
+    {
+      "id": "d9f2c7e5b678",
+      "name": "redis-cache",
+      "image": "redis:7-alpine",
+      "status": "running",
+      "metrics": {
+        "cpu_percent": 3.2,
+        "memory_usage_mb": 128,
+        "memory_limit_mb": 512,
+        "memory_percent": 25.0,
+        "network_rx_mb": 45.1,
+        "network_tx_mb": 43.8,
+        "restarts": 0
+      },
+      "logs": [
+        {"ts": "2026-06-17T03:21:00Z", "level": "INFO", "msg": "Server started, version=7.2.0"},
+        {"ts": "2026-06-17T03:21:01Z", "level": "INFO", "msg": "Ready to accept connections"},
+        {"ts": "2026-06-17T03:22:00Z", "level": "INFO", "msg": "AOF rewrite triggered"},
+        {"ts": "2026-06-17T03:25:00Z", "level": "INFO", "msg": "Background save started"},
+        {"ts": "2026-06-17T03:29:00Z", "level": "INFO", "msg": "Background save completed, 12340 keys saved"}
+      ]
+    }
+  ],
+  "cluster_metadata": {
+    "environment": "production",
+    "region": "eastus",
+    "collected_at": "2026-06-17T03:30:00Z"
+  }
+}
