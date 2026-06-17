@@ -53,10 +53,14 @@ def analyze(data: dict[str, Any]) -> dict[str, Any]:
 
     message = client.messages.create(
         model="claude-sonnet-4-6",
-        max_tokens=2048,
+        max_tokens=4096,
         system=SYSTEM_PROMPT,
         messages=[{"role": "user", "content": ANALYSIS_PROMPT.format(data=compact)}],
     )
 
     raw = message.content[0].text.strip()
-    return json.loads(raw)
+    # Strip markdown fencing if present
+    if raw.startswith("```"):
+        raw = raw.split("\n", 1)[1]
+        raw = raw.rsplit("```", 1)[0]
+    return json.loads(raw.strip())
